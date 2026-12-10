@@ -10,7 +10,7 @@ Hook Stop, con --stop, se il repository ha modifiche: VERSION e la sezione "## <
 Con --all fa i controlli di fine lavoro anche a mano: python3 -I .claude/hooks/swift_checks.py --all
 
 Exit 2 rimanda i problemi a Claude. Python 3.9 e libreria standard; tree-sitter è facoltativo
-(pip install tree-sitter tree-sitter-swift): senza, la sintassi non si controlla.
+(pip3 install --user tree-sitter tree-sitter-swift): senza, la sintassi non si controlla.
 """
 import json, os, re, subprocess, sys
 
@@ -34,6 +34,12 @@ def base_ref():
 
 
 def parser():
+    try:
+        import site   # python3 -I salta i pacchetti installati con "pip3 install --user": li si aggiunge qui
+        if site.getusersitepackages() not in sys.path:
+            sys.path.append(site.getusersitepackages())
+    except Exception:
+        pass
     try:
         import tree_sitter_swift
         from tree_sitter import Language, Parser

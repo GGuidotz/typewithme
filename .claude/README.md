@@ -28,5 +28,5 @@ dell'ambiente). Controllo di tutto il repository: `python3 -I .claude/hooks/priv
 
 ## tree-sitter
 
-Il controllo della sintassi Swift usa tree-sitter se c'è: `pip3 install tree-sitter tree-sitter-swift`.
+Il controllo della sintassi Swift usa tree-sitter se c'è: `pip3 install --user tree-sitter tree-sitter-swift`.
 Sul Mac conta di più `./build.sh`; nel cloud conviene metterlo nello script di avvio dell'ambiente.

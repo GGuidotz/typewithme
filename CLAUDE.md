@@ -61,3 +61,6 @@ app: testo grigio dopo il cursore, Tab per accettare. Tutto sul Mac. Stesso sche
   quello che accetti (`Sources/Core/AppAdaptation.swift`, `ConfidenceStop.strictness`). Scorciatoie nel tap
   (`TapState.proofread`, `TapState.synonyms`).
 - Dalla 0.5.6: firma con hardened runtime ed entitlement in `Resources/TypeWithMe.entitlements` (e `llama-server.entitlements`), da aggiornare se l'app usa una risorsa nuova; llama-server si avvia con una chiave casuale per avvio in `LLAMA_API_KEY` (ambiente, non argomenti: `ps` li mostra) (solo in memoria, header Bearer in `LlamaEngine`, mai Ollama); la seconda riga di `packaging/llama.cpp-version` (`sha256 <hash>`) è verificata da build.sh (obbligatoria per `--dmg`); memoria delle frasi cifrata (`PhraseSealing`, chiave di `TypingHistory`), cartella Application Support 0700 e file 0600 (`Sources/Core/SupportFiles.swift`).
+- Claude Code (`.claude/`, spiegato in `.claude/README.md`, uguale in tutte le app): guardia privacy prima di ogni
+  modifica e commit, controlli Swift dopo ogni modifica e a fine lavoro, subagent `revisore-swift` da usare prima di
+  consegnare, `/prepara-rilascio`, documentazione Apple via MCP (`sosumi`). Se un hook blocca, correggi; non aggirarlo.

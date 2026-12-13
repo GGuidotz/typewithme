@@ -140,7 +140,7 @@ private struct ServerPathField: View {
         SGLabeledRow {
             Text(L("Percorso di llama-server"))
         } trailing: {
-            TextField(text: $draft, prompt: Text(L("Vuoto: lo cerca in /opt/homebrew/bin e /usr/local/bin"))) {
+            TextField(text: $draft, prompt: Text(L("Vuoto: lo cerca nell'app, in ~/.local/llama.cpp e in Homebrew"))) {
                 Text(L("Percorso di llama-server"))
             }
             .labelsHidden()
@@ -356,36 +356,28 @@ struct AppleStatusLabel: View {
     }
 }
 
-/// Come installare llama.cpp: il comando di Homebrew da copiare o da eseguire nel Terminale; se manca Homebrew,
-/// dove trovarlo.
+/// Come installare llama.cpp. Sui Mac Intel (llama-server incluso nell'app è solo arm64, Homebrew non si installa più)
+/// il comando che scarica la build ufficiale macos-x64 in ~/.local/llama.cpp; su Apple silicon, se l'app è stata
+/// compilata senza llama.cpp, il comando di Homebrew o, se manca Homebrew, dove trovarlo.
 struct LlamaInstallBox: View {
     @State private var error: String?
     @State private var copied = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            #if arch(x86_64)
+            Text(L("Su questo Mac (Intel) llama.cpp non è incluso nell'app e Homebrew non si installa più. Esegui nel Terminale questo comando: scarica la build ufficiale per Intel (macos-x64) dalle release di llama.cpp e la scompatta in ~/.local/llama.cpp, dove l'app la trova da sola."))
+                .foregroundStyle(SG.Ink.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            commandBlock(LlamaCppIntel.installCommand)
+            Text(L("Se la scompatti altrove, scrivi la cartella in Impostazioni › Motori › Percorso di llama-server."))
+                .foregroundStyle(SG.Ink.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Link(destination: LlamaCppIntel.releases) { Text(L("Release di llama.cpp")) }
+            #else
             if Homebrew.isInstalled {
                 Text(L("Per installare llama.cpp, esegui nel Terminale:")).foregroundStyle(SG.Ink.secondary)
-                Text(Homebrew.installLlamaCommand)
-                    .font(.system(size: 12, design: .monospaced))
-                    .textSelection(.enabled)
-                    .padding(8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(SG.Fill.tile, in: RoundedRectangle(cornerRadius: SG.Radius.tile, style: .continuous))
-                HStack(spacing: 8) {
-                    Button(copied ? L("Copiato") : L("Copia comando")) {
-                        Terminal.copy(Homebrew.installLlamaCommand)
-                        copied = true
-                    }
-                    .buttonStyle(.sgSecondary)
-                    Button(L("Installa nel Terminale")) {
-                        error = Terminal.run(command: Homebrew.installLlamaCommand)
-                    }
-                    .buttonStyle(.sgPrimary)
-                }
-                if let error {
-                    Text(error).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-                }
+                commandBlock(Homebrew.installLlamaCommand)
             } else {
                 Label {
                     Text(L("Homebrew non è installato: serve per installare llama.cpp. Le istruzioni sono su brew.sh, poi torna qui."))
@@ -395,7 +387,34 @@ struct LlamaInstallBox: View {
                 }
                 Link(destination: Homebrew.website) { Text(verbatim: "brew.sh") }
             }
+            #endif
         }
         .font(SG.Font.body)
+    }
+
+    /// Il comando da leggere, copiare o eseguire nel Terminale.
+    @ViewBuilder
+    private func commandBlock(_ command: String) -> some View {
+        Text(command)
+            .font(.system(size: 12, design: .monospaced))
+            .textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(SG.Fill.tile, in: RoundedRectangle(cornerRadius: SG.Radius.tile, style: .continuous))
+        HStack(spacing: 8) {
+            Button(copied ? L("Copiato") : L("Copia comando")) {
+                Terminal.copy(command)
+                copied = true
+            }
+            .buttonStyle(.sgSecondary)
+            Button(L("Installa nel Terminale")) {
+                error = Terminal.run(command: command)
+            }
+            .buttonStyle(.sgPrimary)
+        }
+        if let error {
+            Text(error).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

@@ -44,7 +44,7 @@ cp CHANGELOG.md "$APP/Contents/Resources/CHANGELOG.md"   # Impostazioni › Aggi
 
 # llama-server dentro l'app (Contents/Helpers/llama, con le sue librerie): chi installa non ha bisogno di Homebrew.
 # Dalla build di llama.cpp scritta in packaging/llama.cpp-version ("bNNNN"; "latest": l'ultima, risolta adesso), solo per
-# Apple silicon; scaricata una volta in build/llama-cache. Senza rete si continua senza: l'app usa quello di Homebrew.
+# Apple silicon; scaricata una volta in build/llama-cache. Senza rete si continua senza: l'app usa un llama-server installato a parte.
 # TYPEWITHME_LLAMA=none ./build.sh … salta questo passo.
 LLAMA_TAG=""
 if [ "${TYPEWITHME_LLAMA:-}" != none ]; then
@@ -123,7 +123,7 @@ if [ "${TYPEWITHME_LLAMA:-}" != none ]; then
     done
     plist_set SGRLlamaTag "$LLAMA_TAG"
   else
-    echo "llama-server non incluso (release di llama.cpp non scaricata): l'app userà quello di Homebrew."
+    echo "llama-server non incluso (release di llama.cpp non scaricata): l'app userà un llama-server installato a parte."
     LLAMA_TAG=""
   fi
 fi
@@ -252,7 +252,7 @@ if [ -f "$APP/Contents/Helpers/llama/llama-server" ]; then
   SIGN_INFO="$(codesign -dv "$APP/Contents/Helpers/llama/llama-server" 2>&1)"
   [[ "$SIGN_INFO" == *flags=*runtime* ]] || { echo "Manca l'hardened runtime nella firma di llama-server." >&2; exit 1; }
 fi
-echo "Pronto: $APP ($VERSION, build $BUILD_NUMBER, commit $COMMIT, firma $SIGNING, icona $ICON_TIER${ICON_CHECK:+: $ICON_CHECK}, llama.cpp ${LLAMA_TAG:-da Homebrew}, Gemma dentro l'app: $INPROCESS)"
+echo "Pronto: $APP ($VERSION, build $BUILD_NUMBER, commit $COMMIT, firma $SIGNING, icona $ICON_TIER${ICON_CHECK:+: $ICON_CHECK}, llama.cpp ${LLAMA_TAG:-esterno}, Gemma dentro l'app: $INPROCESS)"
 
 case "$MODE" in
   install)

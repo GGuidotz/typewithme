@@ -3,6 +3,18 @@
 Formato: `## <versione> · <data>`, poi `### Novità`, `### Miglioramenti`, `### Correzioni`, una riga `- ` per
 cambiamento. L'app mostra la sezione della sua versione in Impostazioni › Aggiornamenti (Sources/App/Changelog.swift).
 
+## 0.5.8 · 2026-12-13
+
+Gemma sui Mac Intel senza Homebrew, che lì non si installa più.
+
+### Miglioramenti
+- **llama.cpp sui Mac Intel.** Impostazioni › Motori e la guida al primo avvio danno il comando che scarica la build ufficiale per Intel (macos-x64) dalle release di llama.cpp e la scompatta in ~/.local/llama.cpp, al posto di `brew install llama.cpp`.
+- **llama-server trovato da solo** anche in ~/.local/llama.cpp e ~/.local/bin, prima di Homebrew: niente percorso da scrivere a mano.
+
+### Correzioni
+- **Modello già scaricato riconosciuto** anche nella cache di Hugging Face (~/.cache/huggingface/hub), dove lo salvano le versioni recenti di llama.cpp, oltre che in ~/Library/Caches/llama.cpp.
+- Compila con l'SDK di macOS 26.5 (`GenerationOptions(sampling:)`).
+
 ## 0.5.7 · 2026-11-24
 
 Una veste nuova: forme, colori e movimenti di Sguardo, il sistema di design comune alle nostre app, e il colore d'accento a scelta.

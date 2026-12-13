@@ -3,6 +3,18 @@
 English notes, same format as CHANGELOG.md (the Italian one is the reference). The app uses these when its language
 is English; versions missing here fall back to the Italian notes.
 
+## 0.5.8 · 2026-12-13
+
+Gemma on Intel Macs without Homebrew, which no longer installs there.
+
+### Improvements
+- **llama.cpp on Intel Macs.** Settings › Engines and the first-run guide give the command that downloads the official Intel build (macos-x64) from the llama.cpp releases and unpacks it into ~/.local/llama.cpp, instead of `brew install llama.cpp`.
+- **llama-server found on its own** in ~/.local/llama.cpp and ~/.local/bin too, before Homebrew: no path to type by hand.
+
+### Fixes
+- **Already downloaded model recognized** in the Hugging Face cache too (~/.cache/huggingface/hub), where recent llama.cpp versions keep it, as well as in ~/Library/Caches/llama.cpp.
+- Builds with the macOS 26.5 SDK (`GenerationOptions(sampling:)`).
+
 ## 0.5.7 · 2026-11-24
 
 A new look: the shapes, colors and motion of Sguardo, the design system shared by our apps, and an accent color of your choice.

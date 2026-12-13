@@ -36,7 +36,9 @@ cask "typewithme" do
 
   caveats <<~EOS
     Type_w/Me lives in the menu bar. llama.cpp is included in the app (Apple silicon), so Gemma
-    needs no Homebrew; on Intel, run `brew install llama.cpp` or use Apple Intelligence.
+    needs nothing else. On Intel Macs, download llama-<build>-bin-macos-x64.tar.gz from
+    https://github.com/ggml-org/llama.cpp/releases and unpack it into ~/.local/llama.cpp, where the
+    app finds it (Settings > Engines has the command, and a llama-server path field for other places).
 
     Permissions, asked at first launch: Accessibility (to read the field you type in and show the
     suggestion) and Input Monitoring (to see Tab and Esc). Screen Recording is needed only if you

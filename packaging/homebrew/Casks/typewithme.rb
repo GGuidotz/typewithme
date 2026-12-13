@@ -2,8 +2,8 @@
 
 # Cask di Type_w/Me per il tap GGuidotz/homebrew-tap. Version e sha256 li aggiorna release.sh.
 cask "typewithme" do
-  version "0.5.7"
-  sha256 "9b48a6fc0e4be79bbe1c3808c4248d601c7147d9ba947382a74f1d09381e6f2b"
+  version "0.5.8"
+  sha256 "f2661c55608c726b264da4f1c1239d5d762295f9764be1ed954479f0bf4d565e"
 
   url "https://github.com/GGuidotz/typewithme/releases/download/v#{version}/TypeWithMe-#{version}.dmg"
   name "Type_w/Me"

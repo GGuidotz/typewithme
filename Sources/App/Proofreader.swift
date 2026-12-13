@@ -242,7 +242,7 @@ final class Proofreader: NSObject, ObservableObject, NSWindowDelegate {
         #if canImport(FoundationModels)
         if #available(macOS 26.0, *) {
             let session = LanguageModelSession(instructions: instructions)
-            let options = GenerationOptions(samplingMode: .greedy, temperature: nil, maximumResponseTokens: 400)
+            let options = GenerationOptions(sampling: .greedy, temperature: nil, maximumResponseTokens: 400)
             let response = try await session.respond(to: sentence, generating: Correction.self, options: options)
             let corrected = response.content.corrected.trimmingCharacters(in: .whitespacesAndNewlines)
             return corrected.isEmpty ? sentence : corrected

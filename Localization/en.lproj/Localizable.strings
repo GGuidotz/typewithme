@@ -294,7 +294,7 @@
 "Versione %@" = "Version %@";
 "Versione installata" = "Installed version";
 "via Ollama" = "via Ollama";
-"Vuoto: lo cerca in /opt/homebrew/bin e /usr/local/bin" = "Empty: looked up in /opt/homebrew/bin and /usr/local/bin";
+"Vuoto: lo cerca nell'app, in ~/.local/llama.cpp e in Homebrew" = "Empty: looked up in the app, in ~/.local/llama.cpp and in Homebrew";
 "Il server gira solo sul Mac (127.0.0.1). Con \"Tieni il modello pronto\" parte con l'app e resta caricato (circa 1 GB di memoria con Gemma 3 1B), così il primo suggerimento dopo una pausa arriva subito; altrimenti parte alla prima richiesta e si spegne dopo i minuti scelti. La prima volta scarica il modello nella cache di llama.cpp. Se Ollama è aperto e ha già il modello, si usa quello." = "The server runs only on your Mac (127.0.0.1). With \"Keep the model ready\" it starts with the app and stays loaded (about 1 GB of memory with Gemma 3 1B), so the first suggestion after a break arrives right away; otherwise it starts with the first request and stops after the chosen minutes. The first time it downloads the model into the llama.cpp cache. If Ollama is open and already has the model, that is used.";
 "Tieni il modello pronto" = "Keep the model ready";
 "Incluso nell'app (%@)" = "Included in the app (%@)";
@@ -328,7 +328,7 @@
 "Personalizzazione" = "Personalization";
 "Serve il permesso Registrazione schermo." = "Screen Recording permission is needed.";
 "Usa lo schermo come contesto" = "Use the screen as context";
-"Gemma 3 1B è il consigliato: più preciso e più veloce. Usa llama.cpp, già incluso nell'app sui Mac con Apple silicon (altrimenti si installa con Homebrew), e al primo uso scarica circa 0,8 GB. Apple Intelligence è già sul Mac, senza installare niente, ma è più debole." = "Gemma 3 1B is recommended: more accurate and faster. It uses llama.cpp, already included in the app on Apple silicon Macs (otherwise installed with Homebrew), and on first use it downloads about 0.8 GB. Apple Intelligence is already on your Mac, with nothing to install, but it is weaker.";
+"Gemma 3 1B è il consigliato: più preciso e più veloce. Usa llama.cpp, già incluso nell'app sui Mac con Apple silicon (sui Mac Intel si scarica a parte la build ufficiale per Intel), e al primo uso scarica circa 0,8 GB. Apple Intelligence è già sul Mac, senza installare niente, ma è più debole." = "Gemma 3 1B is recommended: more accurate and faster. It uses llama.cpp, already included in the app on Apple silicon Macs (on Intel Macs, the official Intel build is downloaded separately), and on first use it downloads about 0.8 GB. Apple Intelligence is already on your Mac, with nothing to install, but it is weaker.";
 "llama.cpp è incluso nell'app: Gemma è pronto." = "llama.cpp is included in the app: Gemma is ready.";
 "Parole al massimo" = "Maximum words";
 "Fino a %d parole: il suggerimento si ferma prima se il modello non è sicuro della parola dopo." = "Up to %d words: the suggestion stops earlier when the model is not sure of the next word.";
@@ -357,3 +357,7 @@
 "Sottolinea gli errori mentre scrivo" = "Underline mistakes as I type";
 "Sto controllando il paragrafo." = "Checking the paragraph.";
 "Un numero sceglie, Esc chiude." = "A number picks, Esc closes.";
+
+"Su questo Mac (Intel) llama.cpp non è incluso nell'app e Homebrew non si installa più. Esegui nel Terminale questo comando: scarica la build ufficiale per Intel (macos-x64) dalle release di llama.cpp e la scompatta in ~/.local/llama.cpp, dove l'app la trova da sola." = "On this Mac (Intel) llama.cpp is not included in the app, and Homebrew no longer installs on Intel. Run this command in Terminal: it downloads the official Intel build (macos-x64) from the llama.cpp releases and unpacks it into ~/.local/llama.cpp, where the app finds it on its own.";
+"Se la scompatti altrove, scrivi la cartella in Impostazioni › Motori › Percorso di llama-server." = "If you unpack it elsewhere, enter the folder in Settings › Engines › llama-server path.";
+"Release di llama.cpp" = "llama.cpp releases";

@@ -17,7 +17,7 @@ prima lingua.
   regolabile.
 - **Tasti tuoi.** Accetta una parola, accetta tutto, scarta e riscrivi si cambiano in Impostazioni › Suggerimenti.
 - **Gemma 3, il motore consigliato.** Gemma 3 1B con llama.cpp, che sui Mac con Apple silicon è già dentro l'app:
-  Homebrew non serve più (su Intel resta `brew install llama.cpp`, oppure Apple Intelligence). Più preciso e più
+  Homebrew non serve più. Sui Mac Intel si usa la build ufficiale per Intel di llama.cpp (vedi sotto). Più preciso e più
   veloce del modello di Apple. Al primo uso scarica il modello (circa 0,8 GB); ci sono anche il 4B e il 12B, e puoi
   aggiungere altri modelli GGUF da Hugging Face. Se Ollama è aperto e ha già il modello, si usa quello.
 - **Modello sempre pronto.** Gemma parte con l'app e resta caricato (circa 1 GB con il 1B): il primo suggerimento
@@ -61,9 +61,23 @@ medio di risposta.
 Gemma gira in `llama-server` (llama.cpp), incluso nell'app in `Contents/Helpers/llama`: parte con Type_w/Me, solo su
 127.0.0.1 e su una porta libera, e resta caricato, così il primo suggerimento è pronto. Si spegne con l'app; a batteria
 o con l'interruttore spento in Impostazioni › Motori, dopo i minuti di inattività scelti. Il testo non va mai in rete.
-La prima volta llama.cpp scarica il modello da Hugging Face nella sua cache (`~/Library/Caches/llama.cpp`). Su Intel, o
-se preferisci, si usa il llama-server di Homebrew o un percorso tuo; Ollama, se è aperto, espone lo stesso endpoint
-(`/v1/chat/completions`) e si usa allo stesso modo. Mentre Gemma si avvia risponde Apple Intelligence, se c'è.
+La prima volta llama.cpp scarica il modello da Hugging Face nella sua cache (le versioni recenti in
+`~/.cache/huggingface/hub`, le vecchie in `~/Library/Caches/llama.cpp`: l'app guarda in tutti e due i posti). Se
+preferisci, si usa un llama-server tuo (Impostazioni › Motori › Percorso di llama-server); Ollama, se è aperto, espone
+lo stesso endpoint (`/v1/chat/completions`) e si usa allo stesso modo. Mentre Gemma si avvia risponde Apple
+Intelligence, se c'è.
+
+**Mac Intel.** Il llama-server incluso nell'app è solo per Apple silicon, Homebrew non si installa più sui Mac Intel e
+Apple Intelligence non c'è. Scarica dalle [release di llama.cpp](https://github.com/ggml-org/llama.cpp/releases)
+l'archivio `llama-<build>-bin-macos-x64.tar.gz` e scompattalo in `~/.local/llama.cpp`: l'app lo trova da sola (cerca
+anche in `~/.local/bin`). Lo fa il comando che trovi in Impostazioni › Motori, per esempio:
+
+```sh
+T=b11960 && mkdir -p ~/.local/llama.cpp && curl -fL "https://github.com/ggml-org/llama.cpp/releases/download/$T/llama-$T-bin-macos-x64.tar.gz" | tar -xz -C ~/.local/llama.cpp --strip-components 1
+```
+
+Altrove? Scrivi la cartella in Impostazioni › Motori › Percorso di llama-server. Su un i3 di ottava generazione Gemma 3
+1B fa circa 13 token al secondo sulla CPU.
 
 Il testo della finestra per il contesto dallo schermo si riconosce con Vision sul Mac e resta in memoria. La cronologia
 di scrittura è un file cifrato (AES-GCM) in `~/Library/Application Support/TypeWithMe`, con la chiave nel Portachiavi.
@@ -110,7 +124,7 @@ cd typewithme
 
 `packaging/llama.cpp-version` decide la release di llama.cpp inclusa nell'app: `latest` è l'ultima, un tag come `b6500`
 la fissa. Una seconda riga facoltativa, `sha256 <hash>`, è l'impronta dell'archivio: se non coincide la build si ferma; se manca,
-la build locale avvisa e `--dmg` si ferma. `TYPEWITHME_LLAMA=none ./build.sh` salta llama.cpp (poi serve quello di Homebrew).
+la build locale avvisa e `--dmg` si ferma. `TYPEWITHME_LLAMA=none ./build.sh` salta llama.cpp (poi serve un llama-server installato a parte).
 
 ## Feedback
 

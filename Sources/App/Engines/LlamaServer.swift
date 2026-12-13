@@ -1,6 +1,7 @@
 // Il server di Gemma: llama-server di llama.cpp come processo figlio, solo su 127.0.0.1, su una porta libera scelta a
 // caso. Parte alla prima richiesta che vuole Gemma (a tastiera ferma non gira niente), scarica il modello la prima
-// volta (-hf: nella cache di llama.cpp, ~/Library/Caches/llama.cpp), si spegne dopo qualche minuto senza richieste e
+// volta (-hf: nella cache di llama.cpp; le versioni recenti usano quella di Hugging Face, ~/.cache/huggingface/hub, le
+// vecchie ~/Library/Caches/llama.cpp), si spegne dopo qualche minuto senza richieste e
 // quando l'app si chiude. Se Ollama è aperto e ha già il modello, si usa lui e non si avvia niente.
 // Il registro del processo resta in memoria, corto e senza percorsi: serve solo alla diagnostica.
 // Il server vuole una chiave casuale nuova a ogni avvio (LLAMA_API_KEY, l'equivalente di --api-key), tenuta solo in
@@ -99,8 +100,12 @@ final class LlamaServer: ObservableObject {
 
     // MARK: - Che cosa c'è
 
+    /// Le cartelle dove si scompatta a mano la build di llama.cpp (sui Mac Intel la macos-x64 delle release: vedi
+    /// `LlamaCppIntel`), prima di Homebrew.
+    static let userDirectories = ["~/.local/llama.cpp", "~/.local/bin"]
+
     /// Il percorso di llama-server: quello scelto (un file o la cartella che lo contiene), poi quello incluso nell'app,
-    /// poi Homebrew.
+    /// poi ~/.local/llama.cpp e ~/.local/bin, poi Homebrew.
     static func findExecutable(custom: String?) -> String? {
         let fm = FileManager.default
         if let custom = custom?.trimmingCharacters(in: .whitespacesAndNewlines), !custom.isEmpty {
@@ -114,6 +119,10 @@ final class LlamaServer: ObservableObject {
             }
         }
         if let bundled = bundledExecutable { return bundled }
+        for directory in userDirectories {
+            let path = ((directory as NSString).expandingTildeInPath as NSString).appendingPathComponent("llama-server")
+            if fm.isExecutableFile(atPath: path) { return path }
+        }
         for directory in Homebrew.binDirectories {
             let path = directory + "/llama-server"
             if fm.isExecutableFile(atPath: path) { return path }
@@ -539,21 +548,68 @@ final class LlamaServer: ObservableObject {
         return cachedFile(entry) != nil
     }
 
-    /// Il file GGUF del modello nella cache di llama.cpp, se c'è.
+    /// Il file GGUF del modello nella cache di llama.cpp, se c'è. Due posti: le versioni recenti di llama.cpp salvano i
+    /// modelli -hf nella cache di Hugging Face (~/.cache/huggingface/hub/models--<org>--<repo>/snapshots/…), le vecchie
+    /// in ~/Library/Caches/llama.cpp (o in LLAMA_CACHE) con il nome del repository nel nome del file.
     static func cachedFile(_ entry: ModelEntry) -> URL? {
         guard let repo = entry.hfRepo else { return nil }
+        if let url = huggingFaceCachedFile(repo: repo) { return url }
         let last = repo.split(separator: "/").last.map(String.init) ?? repo
         let name = last.lowercased().replacingOccurrences(of: "-gguf", with: "")
         let fm = FileManager.default
-        guard let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        let base = caches.appendingPathComponent("llama.cpp", isDirectory: true)
-        guard let files = fm.enumerator(at: base, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { return nil }
-        var seen = 0
-        for case let url as URL in files {
-            seen += 1
-            if seen > 1000 { break }
-            let file = url.lastPathComponent.lowercased()
-            if file.hasSuffix(".gguf"), file.contains(name), !file.hasPrefix("mmproj") { return url }
+        var bases: [URL] = []
+        if let custom = ProcessInfo.processInfo.environment["LLAMA_CACHE"], !custom.isEmpty {
+            bases.append(URL(fileURLWithPath: (custom as NSString).expandingTildeInPath, isDirectory: true))
+        }
+        if let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask).first {
+            bases.append(caches.appendingPathComponent("llama.cpp", isDirectory: true))
+        }
+        for base in bases {
+            guard let files = fm.enumerator(at: base, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { continue }
+            var seen = 0
+            for case let url as URL in files {
+                seen += 1
+                if seen > 1000 { break }
+                let file = url.lastPathComponent.lowercased()
+                if file.hasSuffix(".gguf"), file.contains(name), !file.hasPrefix("mmproj") { return url }
+            }
+        }
+        return nil
+    }
+
+    /// La cartella della cache di Hugging Face: HF_HUB_CACHE, poi HF_HOME/hub, poi ~/.cache/huggingface/hub.
+    static var huggingFaceHub: URL {
+        let env = ProcessInfo.processInfo.environment
+        if let hub = env["HF_HUB_CACHE"], !hub.isEmpty {
+            return URL(fileURLWithPath: (hub as NSString).expandingTildeInPath, isDirectory: true)
+        }
+        if let home = env["HF_HOME"], !home.isEmpty {
+            return URL(fileURLWithPath: (home as NSString).expandingTildeInPath, isDirectory: true)
+                .appendingPathComponent("hub", isDirectory: true)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".cache/huggingface/hub", isDirectory: true)
+    }
+
+    /// Il GGUF del repository nella cache di Hugging Face: models--<org>--<repo>/snapshots/<revisione>/<file>.gguf (un
+    /// collegamento al file in blobs, che c'è solo a download finito).
+    static func huggingFaceCachedFile(repo: String) -> URL? {
+        let fm = FileManager.default
+        // "org/repo:Q8_0" sceglie la quantizzazione: la cartella è quella del repository.
+        let bare = repo.split(separator: ":").first.map(String.init) ?? repo
+        let folder = "models--" + bare.replacingOccurrences(of: "/", with: "--")
+        let snapshots = huggingFaceHub.appendingPathComponent(folder, isDirectory: true)
+            .appendingPathComponent("snapshots", isDirectory: true)
+        guard let revisions = try? fm.contentsOfDirectory(at: snapshots, includingPropertiesForKeys: nil,
+                                                           options: [.skipsHiddenFiles]) else { return nil }
+        for revision in revisions {
+            guard let files = try? fm.contentsOfDirectory(at: revision, includingPropertiesForKeys: nil,
+                                                           options: [.skipsHiddenFiles]) else { continue }
+            for url in files {
+                let file = url.lastPathComponent.lowercased()
+                // fileExists segue il collegamento: un collegamento rotto (blob mancante) non conta.
+                if file.hasSuffix(".gguf"), !file.hasPrefix("mmproj"), fm.fileExists(atPath: url.path) { return url }
+            }
         }
         return nil
     }
